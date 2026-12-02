@@ -1081,8 +1081,8 @@ namespace zutty
    Vterm::csi_HPR ()
    {
       TRACE_FUN;
-      uint16_t arg = inputOps [0] ? inputOps [0] : 1;
-      inputOps [0] = posX + arg + 1;
+      int arg = inputOps [0] ? inputOps [0] : 1;
+      inputOps [0] = std::min (posX + arg + 1, (int)nCols);
       csi_CHA ();
       setState (InputState::Normal);
    }
@@ -1100,9 +1100,9 @@ namespace zutty
    Vterm::csi_VPR ()
    {
       TRACE_FUN;
-      uint16_t row = inputOps [0] ? inputOps [0] : 1;
-      row += (posY + 1);
-      row = std::max ((uint16_t)1, std::min (row, nRows));
+      int row = inputOps [0] ? inputOps [0] : 1;
+      row += posY + 1;
+      row = std::min (row, (int)nRows);
       posY = row - 1;
       lastCol = false;
       setState (InputState::Normal);
