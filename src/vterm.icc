@@ -664,8 +664,9 @@ namespace zutty
    Vterm::jumpToNextTabStop ()
    {
       // Next tabstop column set, or the right margin
+      const uint16_t last = rightEdge () - 1;
       auto ts = std::lower_bound (tabStops.begin (), tabStops.end (), posX + 1);
-      posX = std::min ((ts == tabStops.end ()) ? nColsEff - 1 : * ts, nColsEff - 1);
+      posX = std::min ((ts == tabStops.end ()) ? last : * ts, last);
       lastCol = false;
    }
 
@@ -673,7 +674,7 @@ namespace zutty
    Vterm::inp_HT ()
    {
       TRACE_FUN;
-      if (posX < nColsEff - 1)
+      if (posX < rightEdge () - 1)
          jumpToNextTabStop ();
    }
 
@@ -857,10 +858,10 @@ namespace zutty
       TRACE_FUN;
       nInputOps = 1;
       inputOps [0] = 1;
-      if (posX < nColsEff - 1)
-         csi_CUF ();
-      else
+      if (posX == nColsEff - 1)
          csi_ecma48_SL ();
+      else if (posX < rightEdge () - 1)
+         csi_CUF ();
       setState (InputState::Normal);
    }
 
@@ -1013,7 +1014,7 @@ namespace zutty
    {
       TRACE_FUN;
       int arg = inputOps [0] ? inputOps [0] : 1;
-      arg = std::min (arg, nColsEff - posX - 1);
+      arg = std::min (arg, rightEdge () - posX - 1);
       posX += arg;
       lastCol = false;
       setState (InputState::Normal);
