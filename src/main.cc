@@ -1401,7 +1401,7 @@ main (int argc, char* argv[])
    EGLint eglMajor, eglMinor;
    XIC xic = nullptr;
    XIM xim;
-   XIMStyles* ximStyles;
+   XIMStyles* ximStyles = nullptr;
    XIMStyle ximStyle = 0;
    char* imvalret;
    int i;
@@ -1529,6 +1529,7 @@ main (int argc, char* argv[])
       if (imvalret != nullptr || ximStyles == nullptr)
       {
          logW << "No styles supported by input method" << std::endl;
+         ximStyles = nullptr; // not set if XGetIMValues failed
       }
 
       if (ximStyles) {
