@@ -1517,7 +1517,18 @@ main (int argc, char* argv[])
       return -1;
    }
 
+   if (! XSetLocaleModifiers (""))
+   {
+      logW << "XSetLocaleModifiers failed" << std::endl;
+   }
+
    xim = XOpenIM (xDisplay, nullptr, nullptr, nullptr);
+   if (xim == nullptr)
+   {
+      logW << "XOpenIM failed, trying the local input method" << std::endl;
+      XSetLocaleModifiers ("@im=local");
+      xim = XOpenIM (xDisplay, nullptr, nullptr, nullptr);
+   }
    if (xim == nullptr)
    {
       logW << "XOpenIM failed" << std::endl;

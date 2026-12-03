@@ -17,6 +17,10 @@ export UUT_VERSION=$(../build/src/${EXE} -h | head -1)
 
 export UUT_EXE="../build/src/${EXE} -geometry 80x24 -v"
 
+# N.B.: Compose sequences must not depend on the desktop's input method
+# server (e.g., ibus), which may compose differently or drop characters.
+export XMODIFIERS=@im=local
+
 # set to non-empty to enable test paths that rely on VT52 support
 export SUPPORTS_VT52=yes
 
