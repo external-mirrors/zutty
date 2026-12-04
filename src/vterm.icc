@@ -606,7 +606,7 @@ namespace zutty
       if (insertMode)
       {
          nInputOps = 1;
-         inputOps [0] = 1;
+         inputOps [0] = w;
          csi_ICH ();
       }
 
