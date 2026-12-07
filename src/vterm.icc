@@ -1235,17 +1235,18 @@ namespace zutty
    Vterm::csi_ED ()
    {
       TRACE_FUN;
-      normalizeCursorPos ();
+      // N.B.: ED and EL are not limited by the left/right margins
+      lastCol = false;
       switch (inputOps [0])
       {
       case 0: // clear from cursor to end of screen
          cf->eraseInRow (posY, posX, nCols - posX, attrs);
          for (uint16_t pY = posY + 1; pY < nRows; ++pY)
-            eraseRow (pY);
+            cf->eraseInRow (pY, 0, nCols, attrs);
          break;
       case 1: // clear from beginning of screen to cursor
          for (uint16_t pY = 0; pY < posY; ++pY)
-            eraseRow (pY);
+            cf->eraseInRow (pY, 0, nCols, attrs);
          cf->eraseInRow (posY, 0, posX + 1, attrs);
          break;
       case 3: // clear entire screen including scrollback buffer (xterm)
@@ -1253,7 +1254,7 @@ namespace zutty
          // fallthrough
       case 2: // clear entire screen
          for (uint16_t pY = 0; pY < nRows; ++pY)
-            eraseRow (pY);
+            cf->eraseInRow (pY, 0, nCols, attrs);
          break;
       default:
          logI << "Erase in Display with illegal param: "
@@ -1267,7 +1268,7 @@ namespace zutty
    Vterm::csi_EL ()
    {
       TRACE_FUN;
-      normalizeCursorPos ();
+      lastCol = false;
       switch (inputOps [0])
       {
       case 0: // clear from cursor to end of line
