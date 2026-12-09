@@ -1375,32 +1375,24 @@ namespace zutty
    Vterm::csi_STBM ()
    {
       TRACE_FUN;
-      if (nInputOps == 1 && inputOps [0] == 0)
-      {
-         if (marginTop != 0 || marginBottom != nRows)
-         {
-            cf->resetMargins (marginTop, marginBottom);
-         }
-      }
-      else if (nInputOps == 2)
-      {
-         uint16_t newMarginTop = inputOps [0] > 0 ? inputOps [0] - 1 : 0;
-         uint16_t newMarginBottom = inputOps [1];
+      // a missing or zero parameter means the edge of the screen
+      uint32_t newMarginTop = inputOps [0] > 0 ? inputOps [0] - 1 : 0;
+      uint32_t newMarginBottom =
+         (nInputOps > 1 && inputOps [1] > 0) ? inputOps [1] : nRows;
 
-         if (newMarginBottom < newMarginTop + 2 || nRows < newMarginBottom)
-         {
-            logI << "Illegal arguments to SetTopBottomMargins: top="
-                 << inputOps [0] << ", bottom=" << inputOps [1] << std::endl;
-         }
-         else if (newMarginTop != marginTop || newMarginBottom != marginBottom)
-         {
-            marginTop = newMarginTop;
-            marginBottom = newMarginBottom;
-            if (marginTop == 0 && marginBottom == nRows)
-               cf->resetMargins (marginTop, marginBottom);
-            else
-               cf->setMargins (marginTop, marginBottom);
-         }
+      if (newMarginBottom < newMarginTop + 2 || nRows < newMarginBottom)
+      {
+         logI << "Illegal arguments to SetTopBottomMargins: top="
+              << inputOps [0] << ", bottom=" << inputOps [1] << std::endl;
+      }
+      else if (newMarginTop != marginTop || newMarginBottom != marginBottom)
+      {
+         marginTop = newMarginTop;
+         marginBottom = newMarginBottom;
+         if (marginTop == 0 && marginBottom == nRows)
+            cf->resetMargins (marginTop, marginBottom);
+         else
+            cf->setMargins (marginTop, marginBottom);
       }
 
       homeCursor ();
@@ -1411,26 +1403,20 @@ namespace zutty
    Vterm::csi_SLRM ()
    {
       TRACE_FUN;
-      if (nInputOps == 1 && inputOps [0] == 0)
-      {
-         hMargin = 0;
-         nColsEff = nCols;
-      }
-      else if (nInputOps == 2)
-      {
-         uint16_t newMarginLeft = inputOps [0] > 0 ? inputOps [0] - 1 : 0;
-         uint16_t newMarginRight = inputOps [1];
+      // a missing or zero parameter means the edge of the screen
+      uint32_t newMarginLeft = inputOps [0] > 0 ? inputOps [0] - 1 : 0;
+      uint32_t newMarginRight =
+         (nInputOps > 1 && inputOps [1] > 0) ? inputOps [1] : nCols;
 
-         if (newMarginRight < newMarginLeft + 2 || nCols < newMarginRight)
-         {
-            logI << "Illegal arguments to SetLeftRightMargins: left="
-                 << inputOps [0] << ", right=" << inputOps [1] << std::endl;
-         }
-         else if (newMarginLeft != hMargin || newMarginRight != nColsEff)
-         {
-            hMargin = newMarginLeft;
-            nColsEff = newMarginRight;
-         }
+      if (newMarginRight < newMarginLeft + 2 || nCols < newMarginRight)
+      {
+         logI << "Illegal arguments to SetLeftRightMargins: left="
+              << inputOps [0] << ", right=" << inputOps [1] << std::endl;
+      }
+      else if (newMarginLeft != hMargin || newMarginRight != nColsEff)
+      {
+         hMargin = newMarginLeft;
+         nColsEff = newMarginRight;
       }
 
       homeCursor ();
