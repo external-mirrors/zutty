@@ -290,6 +290,11 @@ namespace zutty
 
       mouseTrk = MouseTrackingState {};
 
+      if (marginTop != 0 || marginBottom != nRows)
+         cf->resetMargins (marginTop, marginBottom);
+      hMargin = 0;
+      nColsEff = nCols;
+
       tabStops.clear ();
       for (int i = 1; i < 250; ++i) // should be plenty
          tabStops.push_back (8 * i);
