@@ -236,6 +236,11 @@ namespace zutty
       resetScreen ();
       resetAttrs ();
 
+      // N.B.: only a full reset resets the tab stops
+      tabStops.clear ();
+      for (int i = 1; i < 250; ++i) // should be plenty
+         tabStops.push_back (8 * i);
+
       switchColMode (ColMode::C80);
 
       cf->dropScrollbackHistory ();
@@ -294,10 +299,6 @@ namespace zutty
          cf->resetMargins (marginTop, marginBottom);
       hMargin = 0;
       nColsEff = nCols;
-
-      tabStops.clear ();
-      for (int i = 1; i < 250; ++i) // should be plenty
-         tabStops.push_back (8 * i);
 
       cf->getSelection ().clear ();
    }
