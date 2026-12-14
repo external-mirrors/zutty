@@ -1108,7 +1108,11 @@ namespace zutty
             case '\b': csi_CUB (1); break;
             case '\t': inp_HT (); break;
             case '\r': inp_CR (); break;
-            case '\f': case '\v': case '\n': esc_IND_keepState (); break;
+            case '\f': case '\v': case '\n':
+               esc_IND_keepState ();
+               if (autoNewlineMode) // LNM: also return to the first column
+                  inp_CR ();
+               break;
             case '\x0e': charsetState.gl = 1; break;
             case '\x0f': charsetState.gl = 0; break;
             case '\x18': case '\x1a': // CAN and SUB interrupts any sequence
