@@ -236,6 +236,7 @@ namespace zutty
       uint16_t rightEdge ();
       void homeCursor ();
       uint16_t originRow (uint16_t row);
+      uint16_t originCol (uint32_t col);
       void eraseRow (uint16_t pY);
       void eraseRows (uint16_t startY, uint16_t count);
       void copyRow (uint16_t dstY, uint16_t srcY);
