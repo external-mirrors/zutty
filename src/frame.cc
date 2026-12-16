@@ -43,6 +43,12 @@ namespace zutty
    void
    Frame::dropScrollbackHistory ()
    {
+      // the selection might reach into the dropped history
+      if (!selection.null () && selection.tl.y - viewOffset < 0)
+         selection.clear ();
+      else
+         pageToBottom ();
+
       viewOffset = 0;
       historyRows = 0;
       historyHead = 0;
