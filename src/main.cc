@@ -966,12 +966,14 @@ onButtonPress (XButtonEvent& xbevt, bool& holdPtyIn)
    case 1:
       vt->selectStart (xbevt.x, xbevt.y, cycleSnapTo);
       mouseCtx.selectionOngoing = true;
-      holdPtyIn = true;
+      // N.B.: A synthetic press (sent by any client) might never be
+      // followed by a release, which would stop processing output forever.
+      holdPtyIn = !xbevt.send_event;
       break;
    case 3:
       vt->selectExtend (xbevt.x, xbevt.y, cycleSnapTo);
       mouseCtx.selectionOngoing = true;
-      holdPtyIn = true;
+      holdPtyIn = !xbevt.send_event;
       break;
    default:
       break;
