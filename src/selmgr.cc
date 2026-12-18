@@ -262,6 +262,17 @@ namespace zutty
          return;
       }
 
+      if (propFormat != 8)
+      {
+         logW << "Ignoring selection data of format " << propFormat
+              << std::endl;
+         XDeleteProperty (dpy, win, prop);
+         cx.incoming.clear ();
+         cx.state = State::Idle;
+         cx.pasteCallback (false, "");
+         return;
+      }
+
       // the property contains text of known size
       XGetWindowProperty (dpy, win, prop, 0, propSize, True,
                           AnyPropertyType, &type, &propFormat, &propItems,
@@ -408,6 +419,16 @@ namespace zutty
          XFlush (dpy);
          cx.state = State::ReadingIncr;
          setDeadline (cx);
+         return;
+      }
+
+      if (propFormat != 8)
+      {
+         logW << "Ignoring selection data of format " << propFormat
+              << std::endl;
+         XDeleteProperty (dpy, win, prop);
+         cx.state = State::Idle;
+         cx.pasteCallback (false, "");
          return;
       }
 
